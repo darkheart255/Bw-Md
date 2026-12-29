@@ -80,7 +80,7 @@ process.stdout.write = function(chunk, encoding, callback) {
     return _origWrite(chunk, encoding, callback);
 };
 
-import toxicConnect, { useMultiFileAuthState, useSqliteAuthState, DisconnectReason, downloadContentFromMessage, jidDecode, proto, getContentType, makeCacheableSignalKeyStore, Browsers, generateWAMessageContent, generateWAMessageFromContent, jidNormalizedUser, S_WHATSAPP_NET, ALL_WA_PATCH_NAMES } from '@whiskeysockets/baileys';
+import frediConnect, { useMultiFileAuthState, useSqliteAuthState, DisconnectReason, downloadContentFromMessage, jidDecode, proto, getContentType, makeCacheableSignalKeyStore, Browsers, generateWAMessageContent, generateWAMessageFromContent, jidNormalizedUser, S_WHATSAPP_NET, ALL_WA_PATCH_NAMES } from '@whiskeysockets/baileys';
 import { makeStore } from './lib/MakeStore.js';
 import { pruneSessionFolder, wipeSessionFolder, shouldRepair } from './lib/sessionRepair.js';
 import crmstore from './lib/crmstore.js';
@@ -116,7 +116,7 @@ import { DateTime } from 'luxon';
 import { commands, totalCommands, commandsReady } from './handlers/commandHandler.js';
 import groupEvents from './handlers/eventHandler.js';
 import connectionHandler from './handlers/connectionHandler.js';
-import toxic from './src/fredi.js';
+import fredi from './src/fredi.js';
 import antibot from './features/antibot.js';
 import './features/cleanup.js';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
@@ -395,7 +395,7 @@ async function resolveLidForStatus(sock, rawLidJid) {
     }
   } catch {}
   try {
-    const cachedMetas = global._toxicGroupMetaCache ? [...global._toxicGroupMetaCache.values()].map(e => e.data) : [];
+    const cachedMetas = global._frediGroupMetaCache ? [...global._frediGroupMetaCache.values()].map(e => e.data) : [];
     const allGroups = cachedMetas.length > 0 ? cachedMetas : Object.values(await sock.groupFetchAllParticipating());
     for (const meta of allGroups || []) {
       for (const p of meta.participants || []) {
@@ -471,7 +471,7 @@ let storeWriteInterval = null;
 let memoryCheckInterval = null;
 let processedCallsInterval = null;
 let watchdogInterval = null;
-if (global._toxicLastActivity === undefined) global._toxicLastActivity = Date.now();
+if (global._frediLastActivity === undefined) global._frediLastActivity = Date.now();
 
 let reconnectAttempts = 0;
 const maxReconnectAttempts = 15;
@@ -480,11 +480,11 @@ let stableOpenTimer = null;
 let deadSessionBannerShown = false;
 
 function scheduleReconnect(delay) {
-  if (global._toxicShuttingDown || global._toxicReconnectTimer) return;
+  if (global._frediShuttingDown || global._frediReconnectTimer) return;
   const jitter = Math.floor(Math.random() * 1000);
-  global._toxicReconnectTimer = setTimeout(() => {
-    global._toxicReconnectTimer = null;
-    startToxic();
+  global._frediReconnectTimer = setTimeout(() => {
+    global._frediReconnectTimer = null;
+    startFredi();
   }, Math.max(1000, delay) + jitter);
 }
 
@@ -493,25 +493,25 @@ function backoffDelay(cap) {
 }
 let followed = false;
 
-if (global._toxicCurrentClient === undefined) global._toxicCurrentClient = null;
-if (global._toxicIsStarting === undefined) global._toxicIsStarting = false;
-if (global._toxicReconnectTimer === undefined) global._toxicReconnectTimer = null;
-if (global._toxicShuttingDown === undefined) global._toxicShuttingDown = false;
+if (global._frediCurrentClient === undefined) global._frediCurrentClient = null;
+if (global._frediIsStarting === undefined) global._frediIsStarting = false;
+if (global._frediReconnectTimer === undefined) global._frediReconnectTimer = null;
+if (global._frediShuttingDown === undefined) global._frediShuttingDown = false;
 
-async function startToxic() {
-  if (global._toxicIsStarting) return;
-  global._toxicIsStarting = true;
+async function startFredi() {
+  if (global._frediIsStarting) return;
+  global._frediIsStarting = true;
 
   try {
     if (!fs.existsSync(sessionName)) fs.mkdirSync(sessionName, { recursive: true });
 
     await commandsReady;
-    global._toxicSessionSource = (await authenticationn()) === 'session-id' ? 'session-id' : (global._toxicSessionSource || 'console');
+    global._frediSessionSource = (await authenticationn()) === 'session-id' ? 'session-id' : (global._frediSessionSource || 'console');
     await restoreFromGist().catch(e => console.log('❌ [DB RESTORE]:', e.message));
 
-    if (global._toxicReconnectTimer) {
-      clearTimeout(global._toxicReconnectTimer);
-      global._toxicReconnectTimer = null;
+    if (global._frediReconnectTimer) {
+      clearTimeout(global._frediReconnectTimer);
+      global._frediReconnectTimer = null;
     }
 
     if (cleanupInterval) clearInterval(cleanupInterval);
@@ -532,15 +532,15 @@ async function startToxic() {
         if (heapMB > 200 || usedMB > 450) {
           try { store.prune(); } catch {}
           try {
-            if (global._toxicPresenceMap && global._toxicPresenceMap.size > 300) {
-              const keys = [...global._toxicPresenceMap.keys()];
-              for (const k of keys.slice(0, keys.length - 300)) global._toxicPresenceMap.delete(k);
+            if (global._frediPresenceMap && global._frediPresenceMap.size > 300) {
+              const keys = [...global._frediPresenceMap.keys()];
+              for (const k of keys.slice(0, keys.length - 300)) global._frediPresenceMap.delete(k);
             }
-            if (global._toxicGroupMetaCache && global._toxicGroupMetaCache.size > 150) {
-              const keys = [...global._toxicGroupMetaCache.keys()];
-              for (const k of keys.slice(0, keys.length - 150)) global._toxicGroupMetaCache.delete(k);
+            if (global._frediGroupMetaCache && global._frediGroupMetaCache.size > 150) {
+              const keys = [...global._frediGroupMetaCache.keys()];
+              for (const k of keys.slice(0, keys.length - 150)) global._frediGroupMetaCache.delete(k);
             }
-            if (global._toxicSeenIds && global._toxicSeenIds.size > 500) global._toxicSeenIds.clear();
+            if (global._frediSeenIds && global._frediSeenIds.size > 500) global._frediSeenIds.clear();
           } catch {}
           if (global.gc) global.gc();
           const afterMB = Math.round(process.memoryUsage().rss / 1024 / 1024);
@@ -551,13 +551,13 @@ async function startToxic() {
 
     watchdogInterval = setInterval(async () => {
       try {
-        const cl = global._toxicCurrentClient;
-        if (!cl || global._toxicShuttingDown || global._toxicIsStarting) return;
-        const silentMs = Date.now() - global._toxicLastActivity;
+        const cl = global._frediCurrentClient;
+        if (!cl || global._frediShuttingDown || global._frediIsStarting) return;
+        const silentMs = Date.now() - global._frediLastActivity;
         if (silentMs < 5 * 60 * 1000) return;
         if (!cl.ws || !cl.ws.isOpen) {
           console.log('⚠️ [WATCHDOG] WebSocket not open — reconnecting...');
-          global._toxicCurrentClient = null;
+          global._frediCurrentClient = null;
           try { cl.ev.removeAllListeners(); } catch {}
           try { cl.ws?.close(); } catch {}
           scheduleReconnect(backoffDelay(30000));
@@ -567,35 +567,35 @@ async function startToxic() {
             await cl.query({ tag: 'iq', attrs: { to: 's.whatsapp.net', xmlns: 'passive', type: 'set' }, content: [{ tag: 'active', attrs: {} }] });
           } catch(e) {
             console.log('⚠️ [WATCHDOG] Ping failed — forcing reconnect...');
-            global._toxicCurrentClient = null;
+            global._frediCurrentClient = null;
             try { cl.ev.removeAllListeners(); } catch {}
             try { cl.ws?.close(); } catch {}
-            if (!global._toxicReconnectTimer) {
-              global._toxicReconnectTimer = setTimeout(() => { global._toxicReconnectTimer = null; startToxic(); }, 3000);
+            if (!global._frediReconnectTimer) {
+              global._frediReconnectTimer = setTimeout(() => { global._frediReconnectTimer = null; startfredi(); }, 3000);
             }
           }
-          global._toxicLastActivity = Date.now();
+          global._frediLastActivity = Date.now();
         }
       } catch {}
     }, 30 * 1000);
 
-    if (global._toxicCurrentClient) {
+    if (global._frediCurrentClient) {
       try {
-        global._toxicShuttingDown = true;
-        global._toxicCurrentClient.ev.removeAllListeners();
-        global._toxicCurrentClient.ws.removeAllListeners();
-        try { global._toxicCurrentClient.end(new Error("Restarting client")); } catch (e) {}
-        try { global._toxicCurrentClient.ws.close(); } catch (e) {}
+        global._frediShuttingDown = true;
+        global._frediCurrentClient.ev.removeAllListeners();
+        global._frediCurrentClient.ws.removeAllListeners();
+        try { global._frediCurrentClient.end(new Error("Restarting client")); } catch (e) {}
+        try { global._frediCurrentClient.ws.close(); } catch (e) {}
       } catch (e) {} finally {
-        global._toxicCurrentClient = null;
-        global._toxicShuttingDown = false;
+        global._frediCurrentClient = null;
+        global._frediShuttingDown = false;
       }
     }
 
     let settingss = await getCachedSettings();
     if (!settingss) {
       console.log('❌ BW-MD FAILED TO CONNECT - Settings not found');
-      global._toxicIsStarting = false;
+      global._frediIsStarting = false;
       return;
     }
 
@@ -617,8 +617,8 @@ async function startToxic() {
         console.log('⚠️ [VERSION] Failed to fetch Baileys version, using fallback:', version.join('.'));
     }
     const { saveCreds, state } = await useSqliteAuthState(sessionName, { migrateFromFolder: sessionName });
-    global._toxicAuthKeys = state.keys;
-    if (global._toxicSessionSource !== 'session-id' && state.creds?.me) global._toxicSessionSource = 'console';
+    global._frediAuthKeys = state.keys;
+    if (global._frediSessionSource !== 'session-id' && state.creds?.me) global._frediSessionSource = 'console';
 
     if (state && state.creds) {
       if (!state.creds.myAppStateKeyId) {
@@ -627,7 +627,7 @@ async function startToxic() {
       }
     }
 
-    const client = toxicConnect({
+    const client = frediConnect({
       agent: _proxyAgent,
       fetchAgent: _proxyAgent,
       printQRInTerminal: false,
@@ -666,7 +666,7 @@ async function startToxic() {
     });
 
     installStickerReact(client);
-    global._toxicCurrentClient = client;
+    global._frediCurrentClient = client;
     global.currentSock = client;
     currentSock = client;
 
@@ -953,7 +953,7 @@ async function startToxic() {
       };
     }
     client.ev.on("messages.upsert", async ({ messages, type }) => {
-          global._toxicLastActivity = Date.now();
+          global._frediLastActivity = Date.now();
           if (!messages || !messages.length) return;
           for (const mek of messages) {
         try {
@@ -1057,17 +1057,17 @@ async function startToxic() {
           }
 
           if (type !== 'notify' && !mek.key.fromMe && remoteJid !== 'status@broadcast' && !remoteJid?.endsWith('@newsletter')) continue;
-          if (!global._toxicSeenIds) global._toxicSeenIds = new Map();
+          if (!global._frediSeenIds) global._frediSeenIds = new Map();
           const _msgId = mek?.key?.id;
           const _dedupKey = remoteJid?.endsWith('@newsletter') ? `nl_${remoteJid}_${_msgId}` : _msgId;
           const _hasContent = mek.message ? Object.keys(mek.message).some(k => k !== 'senderKeyDistributionMessage' && k !== 'messageContextInfo') : false;
           if (_dedupKey) {
-            const _seenContent = global._toxicSeenIds.get(_dedupKey);
+            const _seenContent = global._frediSeenIds.get(_dedupKey);
             if (_seenContent !== undefined && (_seenContent || !_hasContent)) {
               continue;
             }
-            global._toxicSeenIds.set(_dedupKey, _hasContent);
-            if (global._toxicSeenIds.size > 500) { const _old = global._toxicSeenIds.keys().next().value; global._toxicSeenIds.delete(_old); }
+            global._frediSeenIds.set(_dedupKey, _hasContent);
+            if (global._frediSeenIds.size > 500) { const _old = global._frediSeenIds.keys().next().value; global._frediSeenIds.delete(_old); }
           }
           if (remoteJid?.endsWith('@newsletter') && mek.message) {
             try {
@@ -1170,7 +1170,7 @@ async function startToxic() {
                   const effectiveSender = mek.key.fromMe ? (client.user?.id || sender) : sender;
                   const cleanSender = effectiveSender && effectiveSender.includes(':') && !effectiveSender.endsWith('@lid') ? effectiveSender.split(':')[0] + '@' + effectiveSender.split('@')[1] : effectiveSender;
                   const nfM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
-                  toxic(client, nfM, { type: "notify" }, store).catch(e => console.log('❌ [TOXIC INTERACTIVE]:', e.message));
+                  fredi(client, nfM, { type: "notify" }, store).catch(e => console.log('❌ [BW INTERACTIVE]:', e.message));
                   continue;
                 }
               }
@@ -1185,7 +1185,7 @@ async function startToxic() {
               const effectiveSenderL = mek.key.fromMe ? (client.user?.id || sender) : sender;
               const cleanSender = effectiveSenderL && effectiveSenderL.includes(':') && !effectiveSenderL.endsWith('@lid') ? effectiveSenderL.split(':')[0] + '@' + effectiveSenderL.split('@')[1] : effectiveSenderL;
               const listM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
-              toxic(client, listM, { type: "notify" }, store).catch(e => console.log('❌ [BW LIST]:', e.message));
+              fredi(client, listM, { type: "notify" }, store).catch(e => console.log('❌ [BW LIST]:', e.message));
               setImmediate(() => {
                   if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) { client.readMessages([mek.key]).catch(() => {}); }
                   if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off') {
@@ -1210,25 +1210,25 @@ async function startToxic() {
             const _resolvedSender = (_altJid && !_altJid.endsWith('@lid')) ? _altJid : sender;
             const _sPhone = _resolvedSender.split('@')[0].split(':')[0].replace(/\D/g, '');
             if (_sPhone && !_sPhone.includes('@')) {
-              if (!global._toxicMsgCounts) global._toxicMsgCounts = {};
-              if (!global._toxicMsgCountsToday) global._toxicMsgCountsToday = {};
-              if (!global._toxicMsgCountsByGroup) global._toxicMsgCountsByGroup = {};
-              global._toxicMsgCounts[_sPhone] = (global._toxicMsgCounts[_sPhone] || 0) + 1;
-              global._toxicMsgCountsToday[_sPhone] = (global._toxicMsgCountsToday[_sPhone] || 0) + 1;
+              if (!global._frediMsgCounts) global._frediMsgCounts = {};
+              if (!global._frediMsgCountsToday) global._frediMsgCountsToday = {};
+              if (!global._frediMsgCountsByGroup) global._frediMsgCountsByGroup = {};
+              global._frediMsgCounts[_sPhone] = (global._frediMsgCounts[_sPhone] || 0) + 1;
+              global._frediMsgCountsToday[_sPhone] = (global._frediMsgCountsToday[_sPhone] || 0) + 1;
               const _gKey = remoteJid + ':' + _sPhone;
-              global._toxicMsgCountsByGroup[_gKey] = (global._toxicMsgCountsByGroup[_gKey] || 0) + 1;
+              global._frediMsgCountsByGroup[_gKey] = (global._frediMsgCountsByGroup[_gKey] || 0) + 1;
               const _isSticker = !!(mek.message?.stickerMessage || mek.message?.ephemeralMessage?.message?.stickerMessage || mek.message?.viewOnceMessage?.message?.stickerMessage);
               if (_isSticker) {
-                if (!global._toxicStickerCounts) global._toxicStickerCounts = {};
-                if (!global._toxicStickerCountsByGroup) global._toxicStickerCountsByGroup = {};
-                global._toxicStickerCounts[_sPhone] = (global._toxicStickerCounts[_sPhone] || 0) + 1;
-                global._toxicStickerCountsByGroup[_gKey] = (global._toxicStickerCountsByGroup[_gKey] || 0) + 1;
+                if (!global._frediStickerCounts) global._frediStickerCounts = {};
+                if (!global._frediStickerCountsByGroup) global._frediStickerCountsByGroup = {};
+                global._frediStickerCounts[_sPhone] = (global._frediStickerCounts[_sPhone] || 0) + 1;
+                global._frediStickerCountsByGroup[_gKey] = (global._frediStickerCountsByGroup[_gKey] || 0) + 1;
               }
               const _pn = mek.pushName || '';
               if (_pn) {
-                if (!globalThis._toxicPushNames) globalThis._toxicPushNames = new Map();
-                globalThis._toxicPushNames.set(_sPhone, _pn);
-                if (globalThis._toxicPushNames.size > 4000) globalThis._toxicPushNames.delete(globalThis._toxicPushNames.keys().next().value);
+                if (!globalThis._frediPushNames) globalThis._frediPushNames = new Map();
+                globalThis._frediPushNames.set(_sPhone, _pn);
+                if (globalThis._frediPushNames.size > 4000) globalThis._frediPushNames.delete(globalThis._frediPushNames.keys().next().value);
                 if (globalThis.lidPhoneCache && mek.key.participant && mek.key.participant.endsWith('@lid')) {
                   const _lidNum = mek.key.participant.split('@')[0].split(':')[0];
                   if (_lidNum && !globalThis.lidPhoneCache.has(_lidNum)) {
@@ -1249,7 +1249,7 @@ async function startToxic() {
               if (_sec) rememberPoll(remoteJid, mek.key.id, _sec, _creator, { participantAlt: _key.participantAlt || '', remoteJidAlt: _key.remoteJidAlt || '', addressingMode: _key.addressingMode || '', options: _opts });
             }
           } catch {}
-          toxic(client, m, { type: "notify" }, store).catch(e => console.log('❌ [BW ASYNC]:', e.message));
+          fredi(client, m, { type: "notify" }, store).catch(e => console.log('❌ [BW ASYNC]:', e.message));
           setImmediate(() => {
               if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) { client.readMessages([mek.key]).catch(() => {}); }
               if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off') {
@@ -1311,25 +1311,25 @@ async function startToxic() {
     });
 
     client.ev.on("presence.update", ({ id, presences }) => {
-      if (!global._toxicPresenceMap) global._toxicPresenceMap = new Map();
+      if (!global._frediPresenceMap) global._frediPresenceMap = new Map();
       for (const [jid, data] of Object.entries(presences || {})) {
         const _entry = { ...data, timestamp: Date.now() };
-        global._toxicPresenceMap.set(jid, _entry);
+        global._frediPresenceMap.set(jid, _entry);
         const _rawNum = jid.split('@')[0].split(':')[0].replace(/\D/g, '');
         if (_rawNum) {
           if (jid.endsWith('@lid')) {
-            global._toxicPresenceMap.set(_rawNum + '@lid', _entry);
+            global._frediPresenceMap.set(_rawNum + '@lid', _entry);
             const _phone = globalThis.lidPhoneCache?.get(_rawNum);
             if (_phone) {
               const _phoneStr = String(_phone).replace(/\D/g, '');
-              global._toxicPresenceMap.set(_phoneStr + '@s.whatsapp.net', _entry);
-              global._toxicPresenceMap.set(_phoneStr, _entry);
+              global._frediPresenceMap.set(_phoneStr + '@s.whatsapp.net', _entry);
+              global._frediPresenceMap.set(_phoneStr, _entry);
             }
           } else {
-            global._toxicPresenceMap.set(_rawNum + '@s.whatsapp.net', _entry);
-            global._toxicPresenceMap.set(_rawNum, _entry);
+            global._frediPresenceMap.set(_rawNum + '@s.whatsapp.net', _entry);
+            global._frediPresenceMap.set(_rawNum, _entry);
             const _lid = globalThis.phoneLidCache?.get(_rawNum);
-            if (_lid) global._toxicPresenceMap.set(_lid + '@lid', _entry);
+            if (_lid) global._frediPresenceMap.set(_lid + '@lid', _entry);
           }
         }
       }
@@ -1340,29 +1340,29 @@ async function startToxic() {
       const reason = lastDisconnect?.error ? new Boom(lastDisconnect.error).output.statusCode : null;
 
       if (connection !== "open") {
-        if (global._toxicKeepalive) { clearInterval(global._toxicKeepalive); global._toxicKeepalive = null; }
-        if (global._toxicDrainInterval) { clearInterval(global._toxicDrainInterval); global._toxicDrainInterval = null; }
-        if (global._toxicDrainTimer) { clearTimeout(global._toxicDrainTimer); global._toxicDrainTimer = null; }
-        if (global._toxicGhost) { clearInterval(global._toxicGhost); global._toxicGhost = null; }
+        if (global._frediKeepalive) { clearInterval(global._frediKeepalive); global._frediKeepalive = null; }
+        if (global._frediDrainInterval) { clearInterval(global._frediDrainInterval); global._frediDrainInterval = null; }
+        if (global._frediDrainTimer) { clearTimeout(global._frediDrainTimer); global._frediDrainTimer = null; }
+        if (global._frediGhost) { clearInterval(global._frediGhost); global._frediGhost = null; }
       }
 
       if (connection === "open") {
-        global._toxicSessionTs = Math.floor(Date.now() / 1000);
-        global._toxicSeenIds = new Map();
-        global._toxicRealTime = false;
+        global._frediSessionTs = Math.floor(Date.now() / 1000);
+        global._frediSeenIds = new Map();
+        global._frediRealTime = false;
         if (stableOpenTimer) clearTimeout(stableOpenTimer);
-        stableOpenTimer = setTimeout(() => { reconnectAttempts = 0; deadSessionBannerShown = false; global._toxicCloseStreak = 0; }, 60 * 1000);
-        global._toxicLastActivity = Date.now();
+        stableOpenTimer = setTimeout(() => { reconnectAttempts = 0; deadSessionBannerShown = false; global._frediCloseStreak = 0; }, 60 * 1000);
+        global._frediLastActivity = Date.now();
         if (!followed) {
           followed = true;
           try { await client.newsletterFollow(CHANNEL_JID); } catch {}
         }
-        console.log(chalk.green(`\n╭───(    `) + chalk.bold.cyan(`𝐓𝐨𝐱𝐢𝐜-𝐌D`) + chalk.green(`    )───`));
+        console.log(chalk.green(`\n╭───(    `) + chalk.bold.cyan(`BW-MD`) + chalk.green(`    )───`));
         console.log(chalk.green(`> ───≫ `) + chalk.yellow(`🚀 Connected Successfully`) + chalk.green(`<<───`));
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐒𝐭𝐚𝐭𝐮𝐬 : `) + chalk.green(`Started Successfully ✓`));
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐌𝐨𝐝𝐞 : `) + chalk.cyan(`${settingss.mode || 'public'}`));
-        console.log(chalk.green(`╰───────────────\n`));
-        global._toxicConnectTime = Date.now();
+        console.log(chalk.green(`【━━━━━━━━━━━━━━━】\n`));
+        global._frediConnectTime = Date.now();
         setTimeout(async () => {
           try {
             const test = await maybeSendTestUpdateAlert(client);
@@ -1370,19 +1370,19 @@ async function startToxic() {
           } catch {}
         }, 30000);
         try { startAntighostSweeper(client); } catch {}
-        if (global._toxicDrainTimer) clearTimeout(global._toxicDrainTimer);
-        if (global._toxicDrainInterval) clearInterval(global._toxicDrainInterval);
+        if (global._frediDrainTimer) clearTimeout(global._frediDrainTimer);
+        if (global._frediDrainInterval) clearInterval(global._frediDrainInterval);
         const _drainBuf = () => { try { if (typeof client.ev.flush === 'function') client.ev.flush(true); } catch {} };
-        global._toxicDrainTimer = setTimeout(_drainBuf, 500);
-        if (global._toxicKeepalive) clearInterval(global._toxicKeepalive);
-        global._toxicKeepalive = null;
+        global._frediDrainTimer = setTimeout(_drainBuf, 500);
+        if (global._frediKeepalive) clearInterval(global._frediKeepalive);
+        global._frediKeepalive = null;
 
-        if (global._toxicGhost) clearInterval(global._toxicGhost);
+        if (global._frediGhost) clearInterval(global._frediGhost);
 
         if (client.ws && typeof client.ws.on === 'function') {
           client.ws.on('close', () => {
             console.log('🔌 [WS CLOSE] WebSocket closed');
-            if (global._toxicCurrentClient === client) {
+            if (global._frediCurrentClient === client) {
               scheduleReconnect(backoffDelay(30000));
               reconnectAttempts++;
             }
@@ -1404,9 +1404,9 @@ async function startToxic() {
         setTimeout(async () => {
           try {
             const groups = await client.groupFetchAllParticipating();
-            if (!global._toxicGroupMetaCache) global._toxicGroupMetaCache = new Map();
+            if (!global._frediGroupMetaCache) global._frediGroupMetaCache = new Map();
             for (const [jid, meta] of Object.entries(groups || {})) {
-              global._toxicGroupMetaCache.set(jid, { data: meta, time: Date.now() });
+              global._frediGroupMetaCache.set(jid, { data: meta, time: Date.now() });
             }
             const { getSudoUsers } = await import('./database/config.js');
             const sudoList = await getSudoUsers().catch(() => []);
@@ -1414,20 +1414,20 @@ async function startToxic() {
           } catch {}
         }, 4000);
 
-        if (global._toxicBatchPoll) clearInterval(global._toxicBatchPoll);
-        global._toxicBatchPoll = null;
+        if (global._frediBatchPoll) clearInterval(global._frediBatchPoll);
+        global._frediBatchPoll = null;
       }
 
       if (connection === "close") {
-        if (global._toxicShuttingDown) return;
+        if (global._frediShuttingDown) return;
         if (stableOpenTimer) { clearTimeout(stableOpenTimer); stableOpenTimer = null; }
         try { client.ev.removeAllListeners(); } catch {}
         try { client.ws?.removeAllListeners?.(); } catch {}
-        if (global._toxicCurrentClient === client) global._toxicCurrentClient = null;
+        if (global._frediCurrentClient === client) global._frediCurrentClient = null;
 
         const sessionReplaced = reason === DisconnectReason.connectionReplaced || reason === 440;
         if (reason === DisconnectReason.loggedOut || reason === 401 || sessionReplaced) {
-          if (global._toxicReconnectTimer) { clearTimeout(global._toxicReconnectTimer); global._toxicReconnectTimer = null; }
+          if (global._frediReconnectTimer) { clearTimeout(global._frediReconnectTimer); global._frediReconnectTimer = null; }
           try { fs.rmSync(sessionName, { recursive: true, force: true }); } catch (e) {}
           invalidateSettingsCache();
           if (!deadSessionBannerShown) {
@@ -1438,25 +1438,25 @@ async function startToxic() {
           console.log(chalk.red('╰───────────────\n'));
           }
           markCurrentSessionDead();
-          global._toxicShuttingDown = false;
-          global._toxicCurrentClient = null;
+          global._frediShuttingDown = false;
+          global._frediCurrentClient = null;
           scheduleReconnect(5000);
           return;
         }
 
-        global._toxicCloseStreak = (global._toxicCloseStreak || 0) + 1;
+        global._frediCloseStreak = (global._frediCloseStreak || 0) + 1;
         const repairWindowStart = Date.now() - 60 * 60 * 1000;
-        global._toxicRepairTimes = (global._toxicRepairTimes || []).filter(t => t > repairWindowStart);
-        if (shouldRepair({ streak: global._toxicCloseStreak, repairsInWindow: global._toxicRepairTimes.length })) {
-          global._toxicRepairTimes.push(Date.now());
-          global._toxicCloseStreak = 0;
+        global._frediRepairTimes = (global._frediRepairTimes || []).filter(t => t > repairWindowStart);
+        if (shouldRepair({ streak: global._frediCloseStreak, repairsInWindow: global._frediRepairTimes.length })) {
+          global._frediRepairTimes.push(Date.now());
+          global._frediCloseStreak = 0;
           reconnectAttempts = 0;
-          if (global._toxicSessionSource === 'session-id') {
+          if (global._frediSessionSource === 'session-id') {
             console.log('🛠️ [SESSION REPAIR] Repeated session errors - clearing the session folder completely and loading the session ID again.');
             wipeSessionFolder(sessionName);
           } else {
             console.log('🛠️ [SESSION REPAIR] Repeated session errors - keeping creds and important files only, clearing the rest.');
-            try { await global._toxicAuthKeys?.clear(); } catch {}
+            try { await global._frediAuthKeys?.clear(); } catch {}
             pruneSessionFolder(sessionName);
           }
           scheduleReconnect(5000);
@@ -1480,7 +1480,7 @@ async function startToxic() {
         return;
       }
 
-      try { await connectionHandler(client, update, startToxic); } catch (error) {}
+      try { await connectionHandler(client, update, startFredi); } catch (error) {}
     });
 
     client.sendText = (jid, text, quoted = "", options) => client.sendMessage(jid, { text, ...options }, { quoted });
@@ -1534,11 +1534,11 @@ async function startToxic() {
       return trueFileName;
     };
 
-    global._toxicIsStarting = false;
+    global._frediIsStarting = false;
   } catch (error) {
     console.log('❌ [START BW ERROR]:', error);
-    global._toxicCurrentClient = null;
-    global._toxicIsStarting = false;
+    global._frediCurrentClient = null;
+    global._frediIsStarting = false;
     scheduleReconnect(backoffDelay(60000));
     reconnectAttempts++;
   }
@@ -1569,6 +1569,6 @@ app.get("/health", (req, res) => res.json({ status: "ok", uptime: process.uptime
 app.listen(port, () => console.log(`Server running on port ${port}`));
 
 startBackupInterval();
-startToxic();
+startFredi();
 
-export { startToxic, invalidateSettingsCache, cacheLidPhone, lidPhoneCache, phoneLidCache, getCleanNumber, getDisplayNumber, resolvePhoneFromLid, resolvePhoneFromLidAsync, resolveSenderFromGroup, autoScanGroupsForSudo };
+export { startFredi, invalidateSettingsCache, cacheLidPhone, lidPhoneCache, phoneLidCache, getCleanNumber, getDisplayNumber, resolvePhoneFromLid, resolvePhoneFromLidAsync, resolveSenderFromGroup, autoScanGroupsForSudo };
