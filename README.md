@@ -323,8 +323,11 @@ Deploy fails Check Node.js version (20+) and environment variables
 
 · 👑 Owner: fredi_ezra
 · 🌐 Website: [Visit](bw.vercel.app)
+
 · 📦 GitHub: [Account](github.com/darkheart255)
+
 · 📢 Channel: [WhatsApp Channel](https://whatsapp.com/channel/0029Vb9kLkQ3AzNZD7sM4z2i)
+
 · 💬 WhatsApp Support: [Go WhatsApp](wa.me/255726593977)
 
 ---
@@ -351,4 +354,3 @@ Simple • Powerful • Multi-Device WhatsApp Bot
 Built by frediezra
 
 </div>
-```
