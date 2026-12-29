@@ -14,7 +14,7 @@
 
 **BW-MD — Best World WhatsApp Bot. Fast, powerful, and built for group control, automation, AI chat, media editing, finance tools, and 200+ fun commands.**
 
-<img src="https://raw.githubusercontent.com/darkheart255/Bw-Md/main/images/bwmd.png" width="100%" />
+<img src="https://raw.githubusercontent.com/darkheart255/Bw-Md/main/bw.jng" width="100%" />
 
 [![Changelog](https://img.shields.io/badge/Changelog-View%20all%20versions-blue?style=for-the-badge)](CHANGELOG.md)
 
@@ -97,13 +97,19 @@ All data is stored per-chat, per-user — so every member of a group gets their 
 
 ---
 
+## ⚡ You can link device here.
+
+[GET SESSION ID](Https://bw-pair.onrender.com) 
+
+---
+
 ## 🚀 Deploy the Bot
 
 BW-MD can be deployed to **any** of these platforms. Pick one:
 
 ### 1️⃣ Heroku
 
-[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/darkheart255/Bw-Md)
+[![DEPLOY ON HEROKU](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/darkheart255/Bw-Md)
 
 ```bash
 # Or manually
@@ -114,7 +120,7 @@ git push heroku main
 
 2️⃣ Replit
 
-https://replit.com/badge/github/darkheart255/Bw-Md
+[DEPLOY ON REPLIT](https://replit.com/badge/github/darkheart255/Bw-Md)
 
 1. Click the badge → Replit opens with the repo
 2. Add SESSION in Secrets
@@ -122,7 +128,7 @@ https://replit.com/badge/github/darkheart255/Bw-Md
 
 3️⃣ Koyeb
 
-https://www.koyeb.com/static/images/deploy/button.svg
+[DEPLOY ON KOYEB](https://www.koyeb.com/static/images/deploy/button.svg)
 
 1. Click the badge
 2. Set SESSION env var
@@ -130,7 +136,7 @@ https://www.koyeb.com/static/images/deploy/button.svg
 
 4️⃣ Railway
 
-https://railway.app/button.svg
+[DEPLOY ON RAILWAY](https://railway.app/button.svg)
 
 1. Click the badge
 2. Add SESSION variable
@@ -138,7 +144,7 @@ https://railway.app/button.svg
 
 5️⃣ DMLHost
 
-https://img.shields.io/badge/Deploy%20to-DMLHost-8b5cf6?style=for-the-badge
+[HOST BY DMLHOST](https://img.shields.io/badge/Deploy%20to-DMLHost-8b5cf6?style=for-the-badge)
 
 1. Create a Node.js panel on DMLHost
 2. Upload the repo or clone it
@@ -150,7 +156,7 @@ https://img.shields.io/badge/Deploy%20to-DMLHost-8b5cf6?style=for-the-badge
 https://img.shields.io/badge/Deploy%20on-Panel-blue?style=for-the-badge&logo=linux
 
 1. Install Node.js 20+
-2. Clone repo → git clone https://github.com/darkheart255/Bw-Md
+2. Clone repo → git clone [HERE](https://github.com/darkheart255/Bw-Md)
 3. npm install
 4. Set SESSION in .env
 5. npm start
@@ -159,7 +165,7 @@ https://img.shields.io/badge/Deploy%20on-Panel-blue?style=for-the-badge&logo=lin
 
 🔗 Quick Start
 
-1. Visit https://bw.vercel.app
+1. Visit [PAIR YOUR HERE](https://bw-pair.onrender.com)
 2. Open WhatsApp on your phone
 3. Go to Settings → Linked Devices
 4. Tap Pair Device and scan or enter the pairing code
@@ -315,11 +321,11 @@ Deploy fails Check Node.js version (20+) and environment variables
 
 🤝 Support
 
-· 👑 Owner: frediezra
-· 🌐 Website: bw.vercel.app
-· 📦 GitHub: darkheart255/Bw-Md
-· 📢 Newsletter: 120363432742518517
-· 💬 WhatsApp Support: 255 726 593 977
+· 👑 Owner: fredi_ezra
+· 🌐 Website: [Visit](bw.vercel.app)
+· 📦 GitHub: [Account](github.com/darkheart255)
+· 📢 Channel: [WhatsApp Channel](https://whatsapp.com/channel/0029Vb9kLkQ3AzNZD7sM4z2i)
+· 💬 WhatsApp Support: [Go WhatsApp](wa.me/255726593977)
 
 ---
 
@@ -343,8 +349,6 @@ BW-MD
 Simple • Powerful • Multi-Device WhatsApp Bot
 
 Built by frediezra
-
-https://img.shields.io/badge/🚀%20Deploy%20Now-bw.vercel.app-22c55e?style=for-the-badge
 
 </div>
 ```
